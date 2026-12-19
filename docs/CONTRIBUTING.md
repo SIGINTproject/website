@@ -16,9 +16,12 @@ PRで追加するだけで公開できます。CMSやログインは不要です
    ```
 
 2. `content/activities/`（活動記録）または `content/blog/`（技術ブログ）に
-   `*.mdx` ファイルを追加する。ファイル名（拡張子を除く）がそのままURLの
+   `*.md` または `*.mdx` ファイルを追加する。`.md` は通常のMarkdown、
+   `.mdx` はMDX（JSXコンポーネントが使えるが、`{` `}` や `<` は
+   エスケープが必要）として表示される。迷ったら `.md` でよい。
+   ファイル名（拡張子を除く）がそのままURLの
    スラッグになる。日本語ファイル名は使わず、`kebab-case`（例:
-   `vlan-benkyoukai-2026.mdx`）にすること。
+   `vlan-benkyoukai-2026.mdx`）にすること。同じ名前の `.md` と `.mdx` を両方置くとビルドエラーになる。
 
 3. frontmatter を書く。スキーマは `lib/content/types.ts` の
    `frontmatterSchema` が正:
@@ -62,7 +65,7 @@ PRで追加するだけで公開できます。CMSやログインは不要です
 6. コミットしてPRを出す
 
    ```bash
-   git add content/activities/<ファイル名>.mdx
+   git add content/activities/<ファイル名>.md
    git commit -m "feat(content): add <記事タイトル>"
    ```
 
@@ -75,5 +78,5 @@ PRで追加するだけで公開できます。CMSやログインは不要です
 
 ## 既存記事の修正
 
-既存の `.mdx` ファイルを直接編集して構いません。日付を変更した場合、
+既存の `.md` / `.mdx` ファイルを直接編集して構いません。日付を変更した場合、
 一覧の並び順（新しい順）に影響します。

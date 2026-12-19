@@ -40,7 +40,8 @@ pnpm start    # ビルド成果物の起動確認
 
 ## 記事の追加方法
 
-`content/activities/` または `content/blog/` に `*.mdx` ファイルを追加する。
+`content/activities/` または `content/blog/` に `*.md` または `*.mdx` ファイルを追加する。
+`.md` は通常のMarkdownとして、`.mdx` はMDX（JSXが使える）として表示される。
 frontmatter のスキーマは `lib/content/types.ts` の `frontmatterSchema` を参照。
 
 ```mdx

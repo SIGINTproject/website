@@ -56,7 +56,10 @@ export function ContentDetail({
         component map — do not add ad-hoc classes here.
       */}
       <div className="prose-sigint mt-10">
-        <MDXRemote source={entry.source} />
+        <MDXRemote
+          source={entry.source}
+          options={{ mdxOptions: { format: entry.format } }}
+        />
       </div>
     </article>
     </ContentRails>

@@ -3,6 +3,10 @@ import { z } from "zod";
 export const CONTENT_COLLECTIONS = ["activities", "blog"] as const;
 export type ContentCollection = (typeof CONTENT_COLLECTIONS)[number];
 
+/** Article files may be written as MDX (.mdx) or plain Markdown (.md). */
+export const CONTENT_FORMATS = ["mdx", "md"] as const;
+export type ContentFormat = (typeof CONTENT_FORMATS)[number];
+
 export const PAGE_SIZE = 9;
 
 export const frontmatterSchema = z.object({
@@ -20,6 +24,8 @@ export type Frontmatter = z.infer<typeof frontmatterSchema>;
 export interface ContentEntry {
   collection: ContentCollection;
   slug: string;
+  /** source file extension; decides whether the body is compiled as MDX or Markdown */
+  format: ContentFormat;
   frontmatter: Frontmatter;
   readingTimeMinutes: number;
   /** raw MDX source (without frontmatter), compiled by the page component */
