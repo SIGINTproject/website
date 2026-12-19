@@ -138,12 +138,11 @@ GET /api/content/:collection?tag=<string>&page=<number>
 
 - **Codex #1（PWA/無限スクロール）:** `@serwist/next` の InjectManifest 構成で
   `app/sw.ts` とビルド成果物を `/sw.js` にまとめた。App Shell・静的成果物・
-  `/offline` をプリキャッシュし、同一オリジンの画面遷移は
-  stale-while-revalidate、画像は最大80件・30日間の cache-first とした。
+  `/offline`（install 時に Worker 自身が `sigint-offline` キャッシュへ保存）を保持し、同一オリジンの画面遷移は
+  network-first（5秒でタイムアウトしキャッシュへ）、画像は最大80件・30日間の cache-first とした。
   未取得ページのオフライン遷移は `/offline` にフォールバックする。
-  `skipWaiting` は自動実行せず、待機中の Worker を検知した場合に限り
-  「新しいバージョンがあります」の通知を出し、利用者が「再読み込み」を
-  選んだ後で更新する。
+  新しい Worker は `skipWaiting` で即座に有効化し、利用者による
+  再読み込み操作は不要（HTML は network-first のため常に最新が表示される）。
 
   一覧は SSR の `ContentList` と通常の `?page=n` リンクを初期HTMLに残し、
   hydration 後に `useInfiniteContent` が `rootMargin: 600px` のセンチネルを監視する。
@@ -198,7 +197,6 @@ lib/
     index.ts                # 読み込み・検証・キャッシュ・ページング
   pwa/
     serwist-provider.tsx    # SW登録（@serwist/next の SerwistProvider）
-    service-worker-update.tsx  # 更新通知バナー
 hooks/
   use-infinite-content.ts   # 無限スクロール・状態復元フック
 components/
