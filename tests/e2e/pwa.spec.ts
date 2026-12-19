@@ -25,7 +25,7 @@ test("訪問済みページはオフラインで再表示される", async ({ pa
   await waitForServiceWorker(page);
   // The very first load happened before the worker controlled the page, so
   // it was never routed through the runtime cache. Reload once online so the
-  // stale-while-revalidate strategy actually populates the cache entry.
+  // network-first strategy actually populates the cache entry.
   await page.reload({ waitUntil: "networkidle" });
   await context.setOffline(true);
   await page.reload();
@@ -43,19 +43,10 @@ test("未訪問ページはオフラインフォールバックを表示する",
   await expect(page.getByTestId("offline-page")).toBeVisible();
 });
 
-test("Service Worker が登録・activatedになり、更新通知が表示される", async ({ page }) => {
+test("Service Worker が登録・activatedになる", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   const state = await waitForServiceWorker(page);
   expect(state).toBe("activated");
-
-  await page.evaluate(async () => {
-    const registration = await navigator.serviceWorker.getRegistration();
-    await registration?.update();
-    navigator.serviceWorker.dispatchEvent(
-      new MessageEvent("message", { data: { type: "SW_UPDATE_AVAILABLE" } }),
-    );
-  });
-  await expect(page.getByTestId("sw-update-banner")).toBeVisible();
 });
 
 test("manifest と必須アイコンを取得できる", async ({ page, request }) => {

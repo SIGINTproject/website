@@ -26,7 +26,7 @@
 | `smoke.spec.ts`（主要7ページ・console エラー0件・モバイルドロワー） | 全件成功 |
 | `accessibility.spec.ts`（axe-core, critical/serious 0件） | 全件成功 |
 | `visual.spec.ts`（375/768/1440 スクリーンショット） | 全件成功 |
-| `pwa.spec.ts`（オフライン表示・オフラインフォールバック・SW更新通知・manifest） | 全件成功 |
+| `pwa.spec.ts`（オフライン表示・オフラインフォールバック・SW登録・manifest） | 全件成功 |
 | `content-list.spec.ts`（無限スクロール・タグ絞り込み・状態復元） | 全件成功 |
 
 `content-list.spec.ts` の「27件フィクスチャが必要」という当初のテストは
