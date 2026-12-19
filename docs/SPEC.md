@@ -43,7 +43,7 @@ Claude Code 1 + Codex 2 が並走して実装するにあたっての共通仕�
 ## 4. 技術スタック
 
 - Next.js 16 (App Router) + TypeScript + Tailwind CSS v4
-- コンテンツは `content/**/*.mdx` のファイルベース（CMS なし）
+- コンテンツは `content/**/*.{md,mdx}` のファイルベース（CMS なし）。`.md` は Markdown、`.mdx` は MDX としてコンパイル
 - MDXのコンパイルは `next-mdx-remote/rsc`、frontmatterのパースは `gray-matter`、
   型検証は `zod`、読了時間の算出は `reading-time`
   （SPECには元々指定がなかったため、コンテンツ読み込み層の実装に伴い追加。
@@ -56,7 +56,7 @@ Claude Code 1 + Codex 2 が並走して実装するにあたっての共通仕�
 
 ## 5. データモデル（frontmatter定義）
 
-`content/activities/*.mdx` と `content/blog/*.mdx` は共通のスキーマ。
+`content/activities/*.{md,mdx}` と `content/blog/*.{md,mdx}` は共通のスキーマ。
 実装は `lib/content/types.ts` の `frontmatterSchema`（zod）が正。
 
 ```ts

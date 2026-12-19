@@ -6,9 +6,11 @@ import readingTime from "reading-time";
 import {
   type ContentCollection,
   type ContentEntry,
+  type ContentFormat,
   type ContentPage,
   type ContentSummary,
   type TagCount,
+  CONTENT_FORMATS,
   PAGE_SIZE,
   frontmatterSchema,
 } from "./types";
@@ -19,23 +21,37 @@ function collectionDir(collection: ContentCollection): string {
   return path.join(CONTENT_ROOT, collection);
 }
 
-function readSlugs(collection: ContentCollection): string[] {
+/** Maps each slug in a collection to its source format (.mdx or .md). */
+function readSlugs(collection: ContentCollection): Map<string, ContentFormat> {
+  const slugs = new Map<string, ContentFormat>();
   const dir = collectionDir(collection);
-  if (!fs.existsSync(dir)) return [];
-  return fs
-    .readdirSync(dir)
-    .filter((file) => file.endsWith(".mdx"))
-    .map((file) => file.replace(/\.mdx$/, ""));
+  if (!fs.existsSync(dir)) return slugs;
+  for (const file of fs.readdirSync(dir)) {
+    const ext = path.extname(file).slice(1);
+    const format = CONTENT_FORMATS.find((f) => f === ext);
+    if (!format) continue;
+    const slug = file.slice(0, -(ext.length + 1));
+    if (slugs.has(slug)) {
+      throw new Error(`content/${collection}: both ${slug}.md and ${slug}.mdx exist; keep only one`);
+    }
+    slugs.set(slug, format);
+  }
+  return slugs;
 }
 
-function readEntry(collection: ContentCollection, slug: string): ContentEntry {
-  const filePath = path.join(collectionDir(collection), `${slug}.mdx`);
+function readEntry(
+  collection: ContentCollection,
+  slug: string,
+  format: ContentFormat,
+): ContentEntry {
+  const filePath = path.join(collectionDir(collection), `${slug}.${format}`);
   const raw = fs.readFileSync(filePath, "utf8");
   const { data, content } = matter(raw);
   const frontmatter = frontmatterSchema.parse(data);
   return {
     collection,
     slug,
+    format,
     frontmatter,
     readingTimeMinutes: Math.max(1, Math.ceil(readingTime(content).minutes)),
     source: content,
@@ -53,8 +69,8 @@ function getAllEntries(collection: ContentCollection): ContentEntry[] {
   const cached = cache[collection];
   if (cached) return cached;
 
-  const entries = readSlugs(collection)
-    .map((slug) => readEntry(collection, slug))
+  const entries = Array.from(readSlugs(collection))
+    .map(([slug, format]) => readEntry(collection, slug, format))
     .filter(isPublished)
     .sort((a, b) => (a.frontmatter.date < b.frontmatter.date ? 1 : -1));
 
